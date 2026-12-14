@@ -30,6 +30,7 @@ Tags:
   - Name: "raw data"
 ReleaseNotes: |
     - Upgrade ARCtrl.QueryModel dependency
+    - Improve error message about missing data entities
 ---
 *)"""
 
@@ -105,7 +106,7 @@ let criticalCases =
         testCase "ARC contains data entities" <| fun _ ->
             
             Expect.isGreaterThan arc.ArcTables.Data.Count 0
-                "ARC contains no data entities"
+                "ARC contains no data entities; i.e. no annotation table references dataset files via `Output [Data]`"
 
         // data entity should resolve
             // 1. annotation resolves local file
