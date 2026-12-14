@@ -22,7 +22,7 @@ Description: |
     - At least one investigation contact should have role 'principal investigator'
 MajorVersion: 1
 MinorVersion: 0
-PatchVersion: 0
+PatchVersion: 1
 Publish: true
 Authors:
   - FullName: Dominik Brilhaus

@@ -10,7 +10,7 @@ Description: |
     - ARC annotation tables are connected
 MajorVersion: 1
 MinorVersion: 0
-PatchVersion: 0
+PatchVersion: 1
 Publish: true
 Authors:
   - FullName: Dominik Brilhaus

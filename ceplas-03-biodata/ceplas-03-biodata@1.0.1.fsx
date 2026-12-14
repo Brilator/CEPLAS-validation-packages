@@ -11,7 +11,7 @@ Description: |
     - Every data entity is annotated with at least one of Characteristic, Parameter, Factor
 MajorVersion: 1
 MinorVersion: 0
-PatchVersion: 0
+PatchVersion: 1
 Publish: true
 Authors:
   - FullName: Dominik Brilhaus
