@@ -59,7 +59,7 @@ Tags:
   - Name: assay
   - Name: quality-arc
 ReleaseNotes: |
-    Release leveled validation packages.
+    - Upgrade ARCtrl.QueryModel dependency
 ---
 *)"""
 

@@ -29,7 +29,7 @@ Tags:
   - Name: assay
   - Name: "raw data"
 ReleaseNotes: |
-    Release leveled validation packages.
+    - Upgrade ARCtrl.QueryModel dependency
 ---
 *)"""
 

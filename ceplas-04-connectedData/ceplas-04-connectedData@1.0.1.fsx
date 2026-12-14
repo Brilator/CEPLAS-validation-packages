@@ -25,7 +25,7 @@ Tags:
   - Name: ceplas
   - Name: quality-arc
 ReleaseNotes: |
-    - Release leveled validation packages.
+    - Upgrade ARCtrl.QueryModel dependency
 ---
 *)"""
 

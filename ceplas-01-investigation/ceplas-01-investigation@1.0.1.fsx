@@ -38,7 +38,7 @@ Tags:
   - Name: investigation
   - Name: quality-arc
 ReleaseNotes: |
-    Release leveled validation packages.
+    - Upgrade ARCtrl.QueryModel dependency
 ---
 *)"""
 
