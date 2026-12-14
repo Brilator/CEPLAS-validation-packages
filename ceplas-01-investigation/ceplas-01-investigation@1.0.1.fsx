@@ -39,6 +39,7 @@ Tags:
   - Name: quality-arc
 ReleaseNotes: |
     - Upgrade ARCtrl.QueryModel dependency
+    - Add logic to test-report ARC load failure as critical
 ---
 *)"""
 

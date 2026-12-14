@@ -31,6 +31,7 @@ Tags:
 ReleaseNotes: |
     - Upgrade ARCtrl.QueryModel dependency
     - Improve error message about missing data entities
+    - Add logic to test-report ARC load failure as critical
 ---
 *)"""
 
