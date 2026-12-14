@@ -30,7 +30,7 @@ ReleaseNotes: |
 *)"""
 
 #r "nuget: ARCExpect.Core, 7.0.0-alpha"
-#r "nuget: ARCtrl.QueryModel, 3.0.0-alpha.4"
+#r "nuget: ARCtrl.QueryModel, 3.0.0-alpha.5"
 #r "nuget: Fable.SimpleHttp"
 
 open ARCtrl
