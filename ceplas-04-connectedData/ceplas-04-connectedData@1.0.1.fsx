@@ -57,12 +57,19 @@ let arcDir = fsi.CommandLineArgs.[1]
 
 ////////////////////////
 
-let arc =
-    try ARC.load arcDir with
-    | _ -> ARC(identifier = "placeholder")
+let loadedArc =
+    try
+        Ok (ARC.load arcDir)
+    with ex ->
+        Error ex.Message
 
-arc.MakeDataFilesAbsolute()
-arc.DataContextMapping()
+let arc =
+    match loadedArc with
+    | Ok arc ->
+        arc.MakeDataFilesAbsolute()
+        arc.DataContextMapping()
+        arc
+    | Error _ -> ARC(identifier = "placeholder")
 
 // Collection of all tables in the ARC together with a set of their I/O nodes
 // This is used to check whether each table contains at least one overlapping I/O with any other table
@@ -155,13 +162,20 @@ let criticalCases =
 
 //     ]
 
+let criticalValidationCases =
+    match loadedArc with
+    | Ok _ -> [criticalCases]
+    | Error message ->
+        [testCase "ARC can be loaded" <| fun _ ->
+            failtest $"Failed to load ARC from '{arcDir}': {message}"]
+
 // Execution:
 Setup.ValidationPackage(
     metadata = Setup.Metadata(
         PACKAGE_METADATA,
         AVPRIndex.Frontmatter.FrontmatterLanguage.FSharpFrontmatter
         ),
-    CriticalValidationCases = [criticalCases],
+    CriticalValidationCases = criticalValidationCases,
     NonCriticalValidationCases = []
 )
 |> Execute.ValidationPipeline(
