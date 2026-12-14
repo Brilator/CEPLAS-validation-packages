@@ -26,6 +26,7 @@ Tags:
   - Name: quality-arc
 ReleaseNotes: |
     - Upgrade ARCtrl.QueryModel dependency
+    - Remove obsolete protocol function now available via ARCtrl
     - Add logic to test-report ARC load failure as critical
 ---
 *)"""
@@ -41,13 +42,6 @@ open ARCExpect
 open System.IO
 open Fable.SimpleHttp
 open System.Text
-
-//////////////////////////// 
-// TODO to be added to ARCtrl https://github.com/nfdi4plants/ARCtrl/pull/633
-type ArcTable with
-    member this.TryGetProtocolUriColumn() =
-        this.TryGetColumnByHeader(CompositeHeader.ProtocolUri)
-////////////////////////////
 
 // Input:
 
