@@ -65,7 +65,7 @@ dotnet fsi ceplas-02-biometadata/ceplas-02-biometadata@1.0.1.fsx tests/fixtures/
 dotnet fsi ceplas-02-biometadata/ceplas-02-biometadata@1.0.1.fsx tests/fixtures/101-FailLoad
 dotnet fsi ceplas-02-biometadata/ceplas-02-biometadata@1.0.1.fsx tests/fixtures/02-Fails-01
 dotnet fsi ceplas-02-biometadata/ceplas-02-biometadata@1.0.1.fsx tests/fixtures/02-Fails-02
-dotnet fsi ceplas-02-biometadata/ceplas-02-biometadata@1.0.1.fsx tests/fixtures/02-Fails-03
+dotnet fsi ceplas-02-biometadata/ceplas-02-biometadata@1.0.2.fsx tests/fixtures/02-Fails-03
 
 dotnet fsi ceplas-03-biodata/ceplas-03-biodata@1.0.1.fsx tests/fixtures/100-PassAll
 dotnet fsi ceplas-03-biodata/ceplas-03-biodata@1.0.1.fsx tests/fixtures/101-FailLoad
@@ -77,5 +77,6 @@ dotnet fsi ceplas-04-connectedData/ceplas-04-connectedData@1.0.1.fsx tests/fixtu
 ```
 
 
+## Repository skill
 
-
+Reusable Copilot/Agent instructions for creating and validating these packages are available in [`.github/skills/arc-validation-packages/SKILL.md`](./.github/skills/arc-validation-packages/SKILL.md).
