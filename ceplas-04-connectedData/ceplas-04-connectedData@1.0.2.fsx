@@ -29,6 +29,7 @@ ReleaseNotes: |
     - Upgrade ARCtrl.QueryModel dependency
     - Remove obsolete protocol function now available via ARCtrl
     - Add logic to test-report ARC load failure as critical
+    - Run tables are now included in the Input / Output checks (Protocol check stays limited to study and assay tables)
     - Add critical check that the input -> output graph across all annotation tables (studies, assays, runs) contains no cycle
 ---
 *)"""
@@ -167,6 +168,15 @@ let describeCycle (cycle: ProcessEdge list) =
     let locations = cycle |> List.map (fun e -> e.Location) |> List.distinct |> String.concat "; "
     $"{nodes} (in {locations})"
 
+// All annotation tables of the ARC incl. runs (arc.ArcTables does not contain run tables)
+let allTables =
+    Seq.concat [
+        arc.Assays |> Seq.collect (fun a -> a |> Seq.map (fun t -> t, $"Assay '{a.Identifier}'"))
+        arc.Studies |> Seq.collect (fun s -> s |> Seq.map (fun t -> t, $"Study '{s.Identifier}'"))
+        arc.Runs |> Seq.collect (fun r -> r |> Seq.map (fun t -> t, $"Run '{r.Identifier}'"))
+    ]
+    |> Seq.toList
+
 // Values:
 
 let criticalCases =     
@@ -174,28 +184,31 @@ let criticalCases =
 
     /////////////////////////////////////////////////////////////////
 
-    for t in arc.ArcTables do
+    for t, collectionID in allTables do
+        let tableName = $"'{t.Name}' in {collectionID}"
 
         // TestCase Critical: Every annotation table contains an Input
         
-        testCase $"Table '{t.Name}' contains `Input`" <| fun _ ->
+        testCase $"Table {tableName} contains `Input`" <| fun _ ->
                 
             Expect.isGreaterThanOrEqual t.InputNames.Length 1
-                $"Table '{t.Name}' contains no Input"
+                $"Table {tableName} contains no Input"
 
         // TestCase Critical: Every annotation table contains an Output
         
-        testCase $"Table '{t.Name}' contains `Output`" <| fun _ ->
+        testCase $"Table {tableName} contains `Output`" <| fun _ ->
                 
                 Expect.isGreaterThanOrEqual t.OutputNames.Length 1
-                    $"Table '{t.Name}' contains no Output"
+                    $"Table {tableName} contains no Output"
 
         // TestCase Critical: Every annotation table contains a Protocol reference
 
-        testCase $"Table '{t.Name}' contains `Protocol`" <| fun _ ->
-            Expect.isTrue
-                (t.TryGetProtocolUriColumn().IsSome || t.TryGetProtocolNameColumn().IsSome)
-                $"Table '{t.Name}' contains no 'Protocol Uri' nor 'Protocol REF' column"
+        // Run tables are described by their CWL and carry no protocol columns
+        if not (collectionID.StartsWith "Run") then
+            testCase $"Table {tableName} contains `Protocol`" <| fun _ ->
+                Expect.isTrue
+                    (t.TryGetProtocolUriColumn().IsSome || t.TryGetProtocolNameColumn().IsSome)
+                    $"Table {tableName} contains no 'Protocol Uri' nor 'Protocol REF' column"
     
     /////////////////////////////////////////////////////////////////
 
