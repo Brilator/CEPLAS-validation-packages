@@ -8,6 +8,7 @@ Description: |
     - Every annotation table contains an Output
     - Every annotation table contains a Protocol reference
     - ARC annotation tables are connected
+    - Annotation table Input and Output cells are not empty
     - ARC annotation tables do not form a cycle (input -> output graph across all studies, assays and runs is a DAG)
 MajorVersion: 1
 MinorVersion: 0
@@ -30,6 +31,7 @@ ReleaseNotes: |
     - Remove obsolete protocol function now available via ARCtrl
     - Add logic to test-report ARC load failure as critical
     - Run tables are now included in the Input / Output checks (Protocol check stays limited to study and assay tables)
+    - Add critical check that no Input or Output cell in any annotation table is empty
     - Add critical check that the input -> output graph across all annotation tables (studies, assays, runs) contains no cycle
 ---
 *)"""
@@ -106,11 +108,12 @@ let tableNodes =
 // Process graph: nodes are I/O names, one edge (Input -> Output) per annotation table row.
 // Since the same node name can be Output in one table and Input in another,
 // processes are chained across all studies, assays and runs.
-// Empty cells are kept as the node "" (an empty output feeding an empty input is a non-DAG).
+// Empty cells would all collapse into one node "" and create spurious chains / cycles,
+// so rows with an empty Input or Output are left out of the graph and reported separately.
 
 type ProcessEdge = { From: string; To: string; Location: string }
 
-let processEdges =
+let allProcessEdges =
 
     let nodeName (cell: CompositeCell) =
         cell.ToString().Trim().TrimStart(Array.ofSeq "./")
@@ -134,6 +137,9 @@ let processEdges =
         arc.Runs |> Seq.collect (fun r -> tableEdges $"Run '{r.Identifier}'" r)
     ]
     |> Seq.toList
+
+let emptyIOEdges, processEdges =
+    allProcessEdges |> List.partition (fun e -> e.From = "" || e.To = "")
 
 /// Returns one cycle (as the list of edges forming it) per detected back edge, if any (DFS with colouring)
 let findCycles (edges: ProcessEdge list) : ProcessEdge list list =
@@ -228,6 +234,13 @@ let criticalCases =
             
             Expect.isTrue tableConnection
                 $"Annotation table {name} is not connected to any other annotation table"
+
+    // TestCase Critical: Annotation table Input and Output cells are not empty (an empty output feeding an empty input would be a non-DAG)
+    testCase "ARC annotation tables contain no empty Input or Output cells" <| fun _ ->
+
+        Expect.isEmpty emptyIOEdges
+            ("Annotation tables contain rows with empty Input or Output cell: "
+             + (emptyIOEdges |> List.map (fun e -> e.Location) |> String.concat "; "))
 
     // TestCase Critical: ARC annotation tables do not form a cycle (input -> output graph is a DAG)
     testCase "ARC annotation tables form a directed acyclic graph" <| fun _ ->
