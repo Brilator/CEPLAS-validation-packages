@@ -74,6 +74,9 @@ dotnet fsi ceplas-03-biodata/ceplas-03-biodata@1.0.1.fsx tests/fixtures/03-Fails
 dotnet fsi ceplas-04-connectedData/ceplas-04-connectedData@1.0.1.fsx tests/fixtures/100-PassAll
 dotnet fsi ceplas-04-connectedData/ceplas-04-connectedData@1.0.1.fsx tests/fixtures/101-FailLoad
 dotnet fsi ceplas-04-connectedData/ceplas-04-connectedData@1.0.1.fsx tests/fixtures/04-Fails-01
+dotnet fsi ceplas-04-connectedData/ceplas-04-connectedData@1.0.2.fsx tests/fixtures/04-Fails-02-nonDAG-table
+dotnet fsi ceplas-04-connectedData/ceplas-04-connectedData@1.0.2.fsx tests/fixtures/04-Fails-03-nonDAG-chain
+dotnet fsi ceplas-04-connectedData/ceplas-04-connectedData@1.0.2.fsx tests/fixtures/04-Fails-04-nonDAG-empty
 ```
 
 
