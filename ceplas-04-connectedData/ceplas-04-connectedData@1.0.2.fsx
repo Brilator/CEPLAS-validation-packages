@@ -30,7 +30,7 @@ ReleaseNotes: |
     - Upgrade ARCtrl.QueryModel dependency
     - Remove obsolete protocol function now available via ARCtrl
     - Add logic to test-report ARC load failure as critical
-    - Run tables are now included in the Input / Output checks (Protocol check stays limited to study and assay tables)
+    - Run tables are now included in the Input / Output / Protocol checks
     - Add critical check that no Input or Output cell in any annotation table is empty
     - Add critical check that the input -> output graph across all annotation tables (studies, assays, runs) contains no cycle
 ---
@@ -234,12 +234,10 @@ let criticalCases =
 
         // TestCase Critical: Every annotation table contains a Protocol reference
 
-        // Run tables are described by their CWL and carry no protocol columns
-        if not (collectionID.StartsWith "Run") then
-            testCase $"Table {tableName} contains `Protocol`" <| fun _ ->
-                Expect.isTrue
-                    (t.TryGetProtocolUriColumn().IsSome || t.TryGetProtocolNameColumn().IsSome)
-                    $"Table {tableName} contains no 'Protocol Uri' nor 'Protocol REF' column"
+        testCase $"Table {tableName} contains `Protocol`" <| fun _ ->
+            Expect.isTrue
+                (t.TryGetProtocolUriColumn().IsSome || t.TryGetProtocolNameColumn().IsSome)
+                $"Table {tableName} contains no 'Protocol Uri' nor 'Protocol REF' column"
     
     /////////////////////////////////////////////////////////////////
 
