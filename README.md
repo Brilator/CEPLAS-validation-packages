@@ -90,7 +90,7 @@ Each `*-Fails-*` fixture is derived from `100-PassAll` and should fail only what
 
 | Fixture | Package | Intended failure |
 |---|---|---|
-| `100-PassAll` | all | none (currently still fails ceplas-03 on the intermediate path `index`, see #17) |
+| `100-PassAll` | all | none |
 | `101-FailLoad` | all | ARC cannot be loaded (no investigation file) |
 | `01-Fails-01` | 01 | missing LICENSE/README, investigation title/description, contact details |
 | `02-Fails-01` | 02 | no study/assay/run, no annotation column |
@@ -106,9 +106,9 @@ Each `*-Fails-*` fixture is derived from `100-PassAll` and should fail only what
 | `04-Fails-05-runNoProtocol` | 04 | run table without Protocol |
 | `04-Fails-06-emptyProtocol` | 04 | empty Protocol cell |
 
-Known side effects:
-- All fixtures except `02-Fails-0*` have varying Factor values and a Parameter in the `kallisto-index` run table, so they don't trip the ceplas-02 checks (#15).
-- Every fixture containing the `kallisto` run fails ceplas-03 on the intermediate output `index`, which is not stored in the ARC. Whether intermediates must resolve is open in #17.
+Notes:
+- The `kallisto-index` run table (output `index`, an intermediate not stored in the ARC) was removed from the fixtures, as ceplas-03 intentionally fails on referenced data paths that don't resolve. Whether intermediates must resolve is discussed in #17. To keep the genome study table connected, `kallisto-quant` has one extra row taking the genome FASTA as input.
+- Only `02-Fails-05-emptyRunTable` still contains `kallisto-index` (it tests the empty run table), so it also fails ceplas-03/04 incidentally.
 - `02-Fails-01`, `02-Fails-02` and `02-Fails-03` also fail other checks incidentally (they were created by cutting down `100-PassAll`).
 
 ## Repository skill
