@@ -111,7 +111,7 @@ let tableNodes =
 // Empty cells would all collapse into one node "" and create spurious chains / cycles,
 // so rows with an empty Input or Output are left out of the graph and reported separately.
 
-type ProcessEdge = { From: string; To: string; Location: string }
+type ProcessEdge = { From: string; To: string; Table: string; Location: string }
 
 let allProcessEdges =
 
@@ -127,6 +127,7 @@ let allProcessEdges =
                 |> Seq.mapi (fun row (inp, out) ->
                     { From = nodeName inp
                       To = nodeName out
+                      Table = $"'{t.Name}' in {collectionID}"
                       Location = $"'{t.Name}' in {collectionID}, row {row + 1}" })
             | _ -> Seq.empty
         )
@@ -167,12 +168,36 @@ let findCycles (edges: ProcessEdge list) : ProcessEdge list list =
 
     List.ofSeq cycles
 
-let describeCycle (cycle: ProcessEdge list) =
-    let nodes =
-        (cycle |> List.map (fun e -> $"'{e.From}'")) @ [ $"'{cycle.Head.From}'" ]
-        |> String.concat " -> "
-    let locations = cycle |> List.map (fun e -> e.Location) |> List.distinct |> String.concat "; "
-    $"{nodes} (in {locations})"
+// Detailed per-cycle description (nodes and rows). Removed from the test report to limit the
+// amount of reporting when an ARC contains many cycles; kept for debugging.
+// let describeCycle (cycle: ProcessEdge list) =
+//     let nodes =
+//         (cycle |> List.map (fun e -> $"'{e.From}'")) @ [ $"'{cycle.Head.From}'" ]
+//         |> String.concat " -> "
+//     let locations = cycle |> List.map (fun e -> e.Location) |> List.distinct |> String.concat "; "
+//     $"{nodes} (in {locations})"
+
+/// Tables involved in a cycle, in chain order (consecutive duplicates collapsed),
+/// rotated to start at the smallest table name so the same cycle is reported only once
+let cycleTables (cycle: ProcessEdge list) =
+    let tables =
+        cycle
+        |> List.map (fun e -> e.Table)
+        |> List.fold (fun acc t -> match acc with | last :: _ when last = t -> acc | _ -> t :: acc) []
+        |> List.rev
+    // cyclic closure: the last edge may lie in the same table as the first
+    let tables =
+        match tables with
+        | first :: _ :: _ when List.last tables = first -> List.take (tables.Length - 1) tables
+        | _ -> tables
+    let start = tables |> List.indexed |> List.minBy snd |> fst
+    List.skip start tables @ List.take start tables
+
+let describeCycleTables (tables: string list) =
+    match tables with
+    | [ single ] -> $"within table {single}"
+    | _ -> (tables @ [ tables.Head ]) |> String.concat " -> "
+
 
 // All annotation tables of the ARC incl. runs (arc.ArcTables does not contain run tables)
 let allTables =
@@ -248,8 +273,8 @@ let criticalCases =
         let cycles = findCycles processEdges
 
         Expect.isEmpty cycles
-            ("Annotation tables contain cyclic Input -> Output chain(s): "
-             + (cycles |> List.map describeCycle |> String.concat " | "))
+            ("Annotation tables contain cyclic Input -> Output chain(s) in: "
+             + (cycles |> List.map cycleTables |> List.distinct |> List.map describeCycleTables |> String.concat " | "))
     ]
     
 
